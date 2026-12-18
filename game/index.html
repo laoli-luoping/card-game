@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Nine Lanterns: a lantern-lit card duel. Race a rival to hit each lantern's target sum exactly, chain suit pairs, and bend the race with Gust, Mirror and Surge. Plays fully offline.">
+<title>Nine Lanterns — a lantern-lit card duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stars"></div>
+<div id="fx"></div>
+
+<section id="screen-title" class="screen">
+  <div class="title-wrap">
+    <div class="title-lanterns" aria-hidden="true">
+      <span class="swing"><svg viewBox="0 0 60 76" width="46" height="58"><rect x="24" y="2" width="12" height="5" rx="2" fill="#8a5a2b"/><ellipse cx="30" cy="38" rx="24" ry="30" fill="#ff6b4a"/><path d="M14 22 Q30 30 46 22 M11 38 Q30 46 49 38 M14 54 Q30 62 46 54" stroke="#8a5a2b" stroke-width="2" fill="none" opacity="0.55"/><rect x="24" y="68" width="12" height="5" rx="2" fill="#8a5a2b"/></svg></span>
+      <span class="swing"><svg viewBox="0 0 60 76" width="58" height="74"><rect x="24" y="2" width="12" height="5" rx="2" fill="#8a5a2b"/><ellipse cx="30" cy="38" rx="24" ry="30" fill="#ffd76a"/><path d="M14 22 Q30 30 46 22 M11 38 Q30 46 49 38 M14 54 Q30 62 46 54" stroke="#8a5a2b" stroke-width="2" fill="none" opacity="0.55"/><rect x="24" y="68" width="12" height="5" rx="2" fill="#8a5a2b"/></svg></span>
+      <span class="swing"><svg viewBox="0 0 60 76" width="46" height="58"><rect x="24" y="2" width="12" height="5" rx="2" fill="#8a5a2b"/><ellipse cx="30" cy="38" rx="24" ry="30" fill="#2ec4d8"/><path d="M14 22 Q30 30 46 22 M11 38 Q30 46 49 38 M14 54 Q30 62 46 54" stroke="#8a5a2b" stroke-width="2" fill="none" opacity="0.55"/><rect x="24" y="68" width="12" height="5" rx="2" fill="#8a5a2b"/></svg></span>
+    </div>
+    <h1 class="game-title">NINE LANTERNS</h1>
+    <p class="tagline">A lantern-lit duel of sums and suits</p>
+    <p class="title-blurb">Each lantern shows a target number. Take turns playing cards to build your sum — hit the target <strong>exactly</strong> to light the lantern and score. Overshoot and your whole row burns. Match the lantern’s suit for a Radiant bonus, chain same-suit pairs, and bend the race with Gust, Mirror and Surge. First to 40 points — or ahead after nine lanterns — wins the festival.</p>
+    <div class="difficulty-row" role="radiogroup" aria-label="Rival difficulty">
+      <label class="difficulty-card"><input type="radio" name="difficulty" value="easy"><strong>Easy · Pip</strong><p>A cheerful beginner who sometimes overshoots. Learn the ropes.</p></label>
+      <label class="difficulty-card"><input type="radio" name="difficulty" value="normal" checked><strong>Normal · Mara</strong><p>Plays for exact hits and suit combos. A fair fight.</p></label>
+      <label class="difficulty-card"><input type="radio" name="difficulty" value="hard"><strong>Hard · Master Lumen</strong><p>Reads your row, races you, and saves specials for the kill.</p></label>
+    </div>
+    <div class="title-actions">
+      <button type="button" class="btn" id="start-ai">Light the Lanterns</button>
+      <button type="button" class="btn secondary" id="start-hotseat">2 Players, One Screen</button>
+      <button type="button" class="btn secondary" id="help-btn">How to Play</button>
+    </div>
+    <div class="suit-legend">
+      <span class="legend-chip">Ember · flame · red</span>
+      <span class="legend-chip">Tide · wave · teal</span>
+      <span class="legend-chip">Grove · leaf · green</span>
+      <span class="legend-chip">Gold · sun · amber</span>
+      <span class="legend-chip">Gust · Mirror · Surge</span>
+    </div>
+    <div class="how-chips">
+      <span class="how-chip"><strong>Exact hit</strong> lights the lantern</span>
+      <span class="how-chip"><strong>Radiant +5</strong> when your last card matches the lantern suit</span>
+      <span class="how-chip"><strong>Pairs +2</strong> for same-suit neighbours</span>
+      <span class="how-chip"><strong>Overshoot</strong> burns your row to 0</span>
+      <span class="how-chip"><strong>Swap</strong> trades a dead card for a fresh draw</span>
+    </div>
+    <p class="tagline" style="font-size:13.5px;margin-top:16px;color:#8fa3c8">Keyboard friendly · sound synthesized live · plays fully offline from these files</p>
+  </div>
+</section>
+
+<section id="screen-table" class="screen">
+  <header class="topbar">
+    <div class="brand">NINE LANTERNS</div>
+    <div class="scoreboard">
+      <div class="score-side"><div class="score-name" id="name-you">You</div><div class="score-num" id="score-you">0</div><div class="score-lanterns"><span id="lanterns-you">0</span> lanterns lit</div></div>
+      <div>
+        <div class="score-vs">— first to 40 —</div>
+        <div id="lantern-pips"></div>
+        <div id="match-label"></div>
+      </div>
+      <div class="score-side"><div class="score-name" id="name-rival">Rival</div><div class="score-num" id="score-rival">0</div><div class="score-lanterns"><span id="lanterns-rival">0</span> lanterns lit</div></div>
+    </div>
+    <div class="topbar-controls">
+      <button type="button" class="btn secondary small" id="sound-btn">Sound: On</button>
+      <label class="how-chip"><input type="checkbox" id="timer-toggle"> 30s turn timer</label>
+      <button type="button" class="btn secondary small" id="quit-btn">Quit Match</button>
+    </div>
+  </header>
+
+  <div class="table-grid">
+    <div class="felt">
+      <div class="player-head"><span class="pname" id="rival-head-name">Rival’s hand</span><span id="rival-sum"></span></div>
+      <div class="hand-row" id="rival-hand"></div>
+      <div class="played-row" id="rival-row"></div>
+
+      <div class="lantern-band">
+        <div id="lantern-wrap"></div>
+        <div>
+          <div id="lantern-target"></div>
+          <div id="lantern-suit"></div>
+          <div id="turn-banner">Your turn</div>
+          <div id="plays-left"></div>
+        </div>
+      </div>
+
+      <div class="player-head"><span class="pname">Your row</span><span id="you-sum"></span></div>
+      <div class="played-row" id="you-row"></div>
+      <div class="player-head" style="margin-top:10px"><span class="pname">Your hand — click a card, click again to play</span></div>
+      <div class="hand-row" id="you-hand"></div>
+    </div>
+
+    <aside class="side-panel">
+      <h2>Rival watch</h2>
+      <div id="commentary"></div>
+      <h2>Your move</h2>
+      <div id="need-hint"></div>
+      <div class="action-row">
+        <button type="button" class="btn" id="play-btn">Play Card</button>
+        <button type="button" class="btn secondary" id="swap-btn">Swap Card</button>
+      </div>
+      <div id="timer-readout"></div>
+      <div class="deck-line">Cards left in the shoe: <strong id="deck-count">0</strong></div>
+      <div class="keys-line">Keys: ← → choose · Enter play · X swap · 1–6 play directly</div>
+      <h2>Table talk</h2>
+      <div id="log"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="screen-end" class="screen">
+  <div class="end-wrap">
+    <div id="end-lanterns"></div>
+    <h2 id="end-title">You lit the festival!</h2>
+    <p id="end-sub"></p>
+    <div id="end-score">0 — 0</div>
+    <div id="end-stats"></div>
+    <div class="title-actions">
+      <button type="button" class="btn" id="rematch-btn">Rematch</button>
+      <button type="button" class="btn secondary" id="home-btn">Back to Title</button>
+    </div>
+  </div>
+</section>
+
+<div id="help-modal" role="dialog" aria-label="How to play Nine Lanterns">
+  <div class="help-box">
+    <h2>How to play Nine Lanterns</h2>
+    <p>Nine lanterns hang over the night market. Each one shows a <strong>target number</strong> (13–24) and a suit. You and your rival take turns playing one card from your hand of five onto your own row, building a running sum.</p>
+    <ul>
+      <li><strong>Hit the target exactly</strong> and the lantern lights for you: 8–12 points by target size.</li>
+      <li><strong>Radiant +5</strong> if your final card’s suit matches the lantern’s suit.</li>
+      <li><strong>Suit pairs +2 each</strong> (up to +6) for neighbouring same-suit cards in your row.</li>
+      <li><strong>Festival +6</strong> every third lantern you win in a row.</li>
+      <li><strong>Overshoot</strong> and your whole row burns back to 0 — the rival keeps racing.</li>
+      <li>After 14 plays the closer sum takes half the lantern’s points; a level sum splits +3 each.</li>
+      <li><strong>Swap</strong> discards one card and draws a fresh one, passing the turn — perfect for a dead hand.</li>
+    </ul>
+    <p><strong>Special cards:</strong> <strong>Gust</strong> takes your last played card back into your hand. <strong>Mirror</strong> counts as a copy of the rival’s last played card. <strong>Surge</strong> adds your last played value again, doubled.</p>
+    <p>First to <strong>40 points</strong> wins at once; otherwise the higher score after nine lanterns wins, with sudden death on a tie. The loser of a lantern plays first on the next one, so comebacks are always live.</p>
+    <p>Controls: click a card to select it, click again (or Play Card) to play. Keys: arrow keys choose, Enter plays, X swaps, number keys 1–6 play directly.</p>
+    <button type="button" class="btn" id="help-close">Back to the table</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
